@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EdgeWater Candles Quiz</title>
+<style>
+:root{--bg:#fbf5ec;--card:#fffdf9;--ink:#3a2c22;--muted:#7a6857;--accent:#b5651d;--accent-ink:#fff;--line:#e8dac6;--soft:#f3e6d3;--err:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1611;--card:#2a2019;--ink:#f4e8d8;--muted:#bfa98f;--accent:#e08a3c;--accent-ink:#1d1611;--line:#44342a;--soft:#382a20;--err:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1611;--card:#2a2019;--ink:#f4e8d8;--muted:#bfa98f;--accent:#e08a3c;--accent-ink:#1d1611;--line:#44342a;--soft:#382a20;--err:#ff8a80;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5;display:flex;flex-direction:column;align-items:center;padding:20px 16px}
+main{width:100%;max-width:520px;margin:auto 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 22px;box-shadow:0 8px 30px rgba(90,60,30,.12);text-align:center}
+.emoji{font-size:56px;line-height:1}
+.brand{font-family:Georgia,"Times New Roman",serif;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:12px 0 8px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;margin:0 0 12px;line-height:1.2}
+h1{font-size:28px}
+h2{font-size:23px}
+p{margin:0 0 16px;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:14px 30px;font-weight:700;font-size:17px;min-height:48px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.bar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin-bottom:8px}
+.bar div{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .3s}
+.step{font-size:13px;color:var(--muted);margin-bottom:18px;text-align:left}
+.q{text-align:left}
+.ans{display:block;width:100%;text-align:left;background:var(--soft);color:var(--ink);border:2px solid transparent;border-radius:14px;padding:14px 16px;margin-bottom:10px;min-height:48px}
+.ans:hover,.ans:focus-visible{border-color:var(--accent);outline:none}
+.pick{background:var(--soft);border:1px dashed var(--accent);border-radius:14px;padding:14px;margin:4px 0 18px}
+.pick small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-size:12px}
+.pick strong{font-family:Georgia,serif;font-size:21px;color:var(--ink)}
+.email{border-top:1px solid var(--line);padding-top:18px;margin-top:6px}
+.email h3{margin:0 0 10px;font-size:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row input{flex:1 1 200px;min-width:0;font:inherit;font-size:16px;padding:13px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.row input:focus{outline:none;border-color:var(--accent)}
+.err{color:var(--err);font-size:14px;min-height:20px;margin:8px 0 0}
+.thanks{color:var(--ink);font-weight:600;margin:8px 0}
+.retake{margin-top:18px}
+.note{margin:18px 0 0;font-size:13px;color:var(--muted);text-align:center}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+  <section id="start" class="card">
+    <div class="emoji" aria-hidden="true">🕯️</div>
+    <div class="brand">EdgeWater Candles</div>
+    <h1>Which clean-burning candle matches your glow?</h1>
+    <p>Five quick questions, one warm match, and a treat at the end.</p>
+    <button class="btn" id="startBtn">Start</button>
+  </section>
+
+  <section id="quiz" class="card hide">
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div id="fill"></div></div>
+    <div class="step" id="step"></div>
+    <div class="q">
+      <h2 id="qText"></h2>
+      <div id="answers"></div>
+    </div>
+  </section>
+
+  <section id="result" class="card hide">
+    <div class="emoji" id="rEmoji" aria-hidden="true"></div>
+    <div class="brand">Your result</div>
+    <h2 id="rName"></h2>
+    <p id="rText"></p>
+    <div class="pick"><small>We recommend</small><strong id="rProduct"></strong></div>
+    <div class="email" id="emailBox">
+      <h3>Get 10% off your first order.</h3>
+      <div class="row">
+        <input type="email" id="email" placeholder="you@example.com" aria-label="Email address" autocomplete="off">
+        <button class="btn" id="sendBtn">Send</button>
+      </div>
+      <div class="err" id="err" role="alert"></div>
+    </div>
+    <p class="thanks hide" id="thanks">Thank you! Your 10% off is on its way. 🕯️</p>
+    <button class="btn ghost retake" id="retakeBtn">Retake</button>
+  </section>
+
+  <p class="note">Class demo. Nothing you type is sent or saved.</p>
+</main>
+
+<script>
+var products = [
+  {name:"Lavender Hush Soy Candle", title:"The Calm Keeper", emoji:"🪻",
+   text:"You protect your peace and love a slow, quiet evening. Lavender Hush is a chemical-free soy candle that keeps your air clean while you unwind."},
+  {name:"Citrus Spark Soy Candle", title:"The Bright Spark", emoji:"🍊",
+   text:"You bring the energy and the best ideas to any room. Citrus Spark is a fresh, chemical-free soy candle that lifts the mood, and it is a natural match for a team-building candle class."},
+  {name:"Vanilla Glow Soy Candle", title:"The Party Starter", emoji:"🎉",
+   text:"You turn every get-together into a celebration. Vanilla Glow is a sweet, chemical-free soy candle that makes birthdays and parties feel special without dirtying the air."},
+  {name:"Cedar Ember Soy Candle", title:"The Cozy Romantic", emoji:"🌲",
+   text:"You love warm light, rich woods and time with someone special. Cedar Ember is a chemical-free soy candle with a cozy glow that is perfect for a couple’s date night class."}
+];
+
+var questions = [
+  {q:"What does your perfect Friday night look like?",
+   a:["A quiet bath and a good book","Game night with the whole crew","A birthday bash with all the trimmings","A fire pit under the stars"]},
+  {q:"Which scent family pulls you in?",
+   a:["Soft florals","Fresh citrus","Sweet vanilla and bakery","Warm woods and smoke"]},
+  {q:"Who would you love to make candles with?",
+   a:["Just me, nice and slow","My coworkers","My birthday guests","My partner on a date night"]},
+  {q:"How would you describe your ideal home vibe?",
+   a:["Serene and spa-like","Bright and buzzing","Festive and glowing","Warm and rustic"]},
+  {q:"What matters most in a candle?",
+   a:["A clean burn that helps me unwind","A fresh scent that lifts my mood","A treat that makes a party feel special","A cozy glow that fills the room"]}
+];
+
+var current = 0;
+var scores = [0, 0, 0, 0];
+
+function $(id){ return document.getElementById(id); }
+
+function show(id){
+  ["start","quiz","result"].forEach(function(s){
+    $(s).classList.toggle("hide", s !== id);
+  });
+}
+
+function showQuestion(){
+  var item = questions[current];
+  $("qText").textContent = item.q;
+  $("step").textContent = "Question " + (current + 1) + " of " + questions.length;
+  $("fill").style.width = (current / questions.length * 100) + "%";
+  $("quiz").querySelector(".bar").setAttribute("aria-valuenow", current);
+  var box = $("answers");
+  box.innerHTML = "";
+  item.a.forEach(function(text, i){
+    var b = document.createElement("button");
+    b.className = "ans";
+    b.textContent = text;
+    b.addEventListener("click", function(){ choose(i); });
+    box.appendChild(b);
+  });
+}
+
+function choose(i){
+  scores[i] += 1;
+  current += 1;
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    $("fill").style.width = "100%";
+    showResult();
+  }
+}
+
+function showResult(){
+  var best = 0;
+  for (var i = 1; i < scores.length; i++) {
+    if (scores[i] > scores[best]) best = i;
+  }
+  var p = products[best];
+  $("rEmoji").textContent = p.emoji;
+  $("rName").textContent = p.title;
+  $("rText").textContent = p.text;
+  $("rProduct").textContent = p.name;
+  $("email").value = "";
+  $("err").textContent = "";
+  $("emailBox").classList.remove("hide");
+  $("thanks").classList.add("hide");
+  show("result");
+}
+
+function sendEmail(){
+  var value = $("email").value.trim();
+  var ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  if (!ok) {
+    $("err").textContent = "Please enter a valid email, like name@example.com.";
+    return;
+  }
+  $("err").textContent = "";
+  $("email").value = "";
+  $("emailBox").classList.add("hide");
+  $("thanks").classList.remove("hide");
+}
+
+function restart(){
+  current = 0;
+  scores = [0, 0, 0, 0];
+  show("start");
+}
+
+$("startBtn").addEventListener("click", function(){
+  current = 0;
+  scores = [0, 0, 0, 0];
+  show("quiz");
+  showQuestion();
+});
+$("sendBtn").addEventListener("click", sendEmail);
+$("email").addEventListener("keydown", function(e){
+  if (e.key === "Enter") sendEmail();
+});
+$("retakeBtn").addEventListener("click", restart);
+</script>
+</body>
+</html>
